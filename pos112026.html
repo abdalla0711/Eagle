@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title></title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 12px;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+}
+
+.container {
+    max-width: 440px;
+    margin: 15px auto;
+    padding: 16px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px #00000010;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    font-size: 20px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    outline: none;
+    direction: ltr;
+    text-align: center;
+}
+
+input:focus {
+    border-color: #2563eb;
+}
+
+table {
+    width: 100%;
+    margin-top: 12px;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+td {
+    padding: 13px 8px;
+    border: 1px solid #e2e8f0;
+    text-align: center;
+    direction: ltr;
+    font-size: 18px;
+    font-weight: bold;
+    color: #1e293b;
+}
+
+tr:last-child {
+    background: #ecfdf5;
+}
+
+tr:last-child td {
+    color: #065f46;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <input
+        type="text"
+        id="budget"
+        inputmode="decimal"
+        autocomplete="off"
+        placeholder=""
+    >
+
+    <table>
+        <tbody>
+            <tr>
+                <td id="commission">0.00</td>
+            </tr>
+            <tr>
+                <td id="vat">0.00</td>
+            </tr>
+            <tr>
+                <td id="net">0.00</td>
+            </tr>
+        </tbody>
+    </table>
+
+</div>
+
+<script>
+(function () {
+
+    const COMMISSION_RATE = 8.008695652173913 / 1025.25;
+    const VAT_RATE = 0.15;
+
+    const input = document.getElementById("budget");
+    const commissionOutput = document.getElementById("commission");
+    const vatOutput = document.getElementById("vat");
+    const netOutput = document.getElementById("net");
+
+    function calculate() {
+
+        const rawValue = input.value
+            .replace(/,/g, "")
+            .trim();
+
+        if (rawValue === "") {
+            commissionOutput.textContent = "0.00";
+            vatOutput.textContent = "0.00";
+            netOutput.textContent = "0.00";
+            return;
+        }
+
+        const budget = Number(rawValue);
+
+        if (!Number.isFinite(budget) || budget < 0) {
+            commissionOutput.textContent = "0.00";
+            vatOutput.textContent = "0.00";
+            netOutput.textContent = "0.00";
+            return;
+        }
+
+        const commission = budget * COMMISSION_RATE;
+        const vat = commission * VAT_RATE;
+        const net = budget - commission - vat;
+
+        commissionOutput.textContent = commission.toFixed(2);
+        vatOutput.textContent = vat.toFixed(2);
+        netOutput.textContent = net.toFixed(2);
+    }
+
+    input.addEventListener("input", calculate);
+
+    calculate();
+
+})();
+</script>
+
+</body>
+</html>
